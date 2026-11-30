@@ -1,0 +1,17 @@
+# Versões registradas no Cap. 4 da monografia (interface e motor fuzzy).
+# O texto registra Python 3.14; a conferência deste material foi feita em Python 3.13
+# com as bibliotecas abaixo, e os resultados do texto foram reproduzidos.
+
+# Motor fuzzy e análise
+scikit-fuzzy==0.5.0
+numpy==2.5.1
+pandas==3.0.5
+scipy==1.18.1
+networkx==3.6.1
+matplotlib==3.11.0
+tqdm==4.69.0
+
+# Interface (opcional; pasta interface/)
+fastapi==0.139.0
+uvicorn[standard]==0.51.0
+pydantic==2.13.4

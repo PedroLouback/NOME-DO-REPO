@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Todas as Regras Fuzzy — Risco Geotécnico</title>
+<style>
+  :root {
+    --bg: #f3f5f7; --card: #ffffff; --ink: #1f2d3d; --muted: #5b6b7c;
+    --line: #dbe2e8; --primary: #1b3a5c; --primary-soft: #eaf0f6;
+    --baixo: #1e7d46; --moderado: #a86a00; --alto: #b8541b; --critico: #a52a2a;
+    --radius: 10px; --shadow: 0 1px 2px rgba(16,24,40,.06), 0 8px 24px rgba(16,24,40,.06);
+    --mono: ui-monospace, "JetBrains Mono", "Fira Code", Consolas, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#141821; --card:#1d2330; --ink:#e7ecf2; --muted:#a7b4c3;
+      --line:#2f3847; --primary:#8db4dc; --primary-soft:#243247;
+      --baixo:#5cc98a; --moderado:#e8b34a; --alto:#f08a4b; --critico:#f07a7a; }
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink);
+    font-family:"Segoe UI",system-ui,-apple-system,Roboto,sans-serif; line-height:1.55; }
+  .wrap { max-width:920px; margin:0 auto; padding:2.5rem 1rem 3rem; }
+  .eyebrow { margin:0 0 .35rem; font-size:.72rem; font-weight:700; letter-spacing:.12em;
+    text-transform:uppercase; color:var(--accent,#b7791f); }
+  h1 { margin:0 0 .5rem; font-size:clamp(1.55rem,3.5vw,2.1rem); line-height:1.15; }
+  .lead { margin:0 0 1.75rem; max-width:62ch; color:var(--muted); font-size:.95rem; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:var(--radius);
+    box-shadow:var(--shadow); padding:1.35rem 1.4rem 1.45rem; margin-bottom:1.25rem; }
+  .card-head { display:flex; align-items:center; justify-content:space-between; gap:1rem; margin-bottom:1rem; }
+  h2 { margin:0; font-size:1.02rem; }
+  .tag { font-family:var(--mono); font-size:.72rem; font-weight:600; color:var(--primary);
+    background:var(--primary-soft); border:1px solid var(--line); border-radius:999px; padding:.15rem .55rem; }
+  .btn { appearance:none; border:1px solid transparent; border-radius:7px; padding:.68rem 1.15rem;
+    font:inherit; font-size:.92rem; font-weight:650; cursor:pointer; }
+  .btn.ghost { background:transparent; color:var(--primary); border-color:var(--line); }
+  .btn.ghost:hover { background:var(--primary-soft); }
+  .actions { display:flex; gap:.7rem; margin-bottom:1.5rem; }
+  table { width:100%; border-collapse:collapse; font-size:.84rem; }
+  th, td { padding:.42rem .45rem; text-align:left; border-bottom:1px solid var(--line); vertical-align:top; }
+  th { font-size:.72rem; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); font-weight:700; }
+  tbody tr:last-child td { border-bottom:none; }
+  .pill { display:inline-block; padding:.05rem .45rem; border-radius:999px; font-family:var(--mono);
+    font-size:.74rem; font-weight:700; border:1px solid currentColor; }
+  .pill.baixo { color:var(--baixo); } .pill.moderado { color:var(--moderado); }
+  .pill.alto { color:var(--alto); } .pill.critico { color:var(--critico); }
+  .rule-row { transition:background .15s; }
+  .rule-row:hover { background:var(--primary-soft); }
+  .rule-id { font-family:var(--mono); font-weight:700; white-space:nowrap; }
+  .premissas { display:flex; flex-wrap:wrap; gap:.25rem; margin-top:.25rem; }
+  .premissa { font-size:.72rem; padding:.1rem .35rem; border-radius:4px; background:var(--primary-soft);
+    border:1px solid var(--line); color:var(--primary); font-family:var(--mono); }
+  .desc { color:var(--ink); font-size:.86rem; line-height:1.5; }
+  .fallback { background:color-mix(in srgb,var(--moderado) 8%,transparent); }
+  .fallback td:first-child::before { content:"⛑ "; }
+  @media (max-width:640px) {
+    .wrap { padding:1.5rem 1rem 2rem; }
+    table { display:block; overflow-x:auto; }
+  }
+  footer { max-width:920px; margin:0 auto; padding:0 1rem 2.5rem; color:var(--muted); font-size:.76rem; text-align:center; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <p class="eyebrow">TCC II · CEFET-MG · Engenharia de Computação</p>
+    <h1>Todas as Regras do Sistema Fuzzy</h1>
+    <p class="lead">O sistema Mamdani (configuração T08) usa 14 regras específicas + 1 regra de fallback. Cada regra combina as três entradas — umidade (U), inclinação (I) e dano (D) — para determinar a classe de risco. Clique no botão abaixo para voltar à calculadora.</p>
+  </header>
+
+  <div class="actions">
+    <a href="/" class="btn ghost">← Voltar à calculadora</a>
+  </div>
+
+  <section class="card" aria-labelledby="tabela-regras">
+    <div class="card-head">
+      <h2 id="tabela-regras">Tabela completa de regras</h2>
+      <span class="tag">14 regras + fallback · Mamdani T08</span>
+    </div>
+    <table>
+      <thead>
+        <tr>
+          <th style="width:60px">ID</th>
+          <th style="width:70px">Rótulo</th>
+          <th>O que a regra diz (linguagem natural)</th>
+          <th style="width:140px">Condições (premissas)</th>
+          <th style="width:100px">Resultado</th>
+        </tr>
+      </thead>
+      <tbody id="tbody-regras"></tbody>
+    </table>
+  </section>
+
+  <section class="card">
+    <div class="card-head">
+      <h2>Como ler as regras</h2>
+    </div>
+    <ul style="margin:0; padding-left:1.2rem; color:var(--muted); font-size:.88rem; line-height:1.7;">
+      <li><strong>Formato Se–Então:</strong> cada regra tem o padrão “Se <condição 1> e <condição 2> e <condição 3>, então o risco é <classe>”.</li>
+      <li><strong>Força de disparo:</strong> quando você preenche U, I e D na calculadora, o sistema calcula em que grau cada condição é atendida (de 0 a 1). O mínimo entre as três condições é a “força” da regra.</li>
+      <li><strong>Apenas regras que disparam aparecem no cálculo:</strong> se uma condição tem grau 0, a regra não contribui para o resultado final.</li>
+      <li><strong>Agregação:</strong> para cada classe de risco (Baixo, Moderado, Alto, Crítico), pega-se a maior força entre as regras dessa classe. Esses quatro valores formam a curva final de risco.</li>
+      <li><strong>Regra de fallback (FB):</strong> é uma rede de segurança. Se nenhuma das 14 regras específicas disparar (por exemplo, em U=0 ou U=1 onde as funções de pertinência zeram), a FB garante que o sistema ainda produza uma saída (risco BAIXO).</li>
+      <li><strong>Inclinação (I):</strong> é binária — 0 = NORMAL (baixa), 1 = INCLINADO (alta). Não tem função de pertinência; entra direto na regra como “BAIXA” ou “ALTA”.</li>
+    </ul>
+  </section>
+
+  <footer>
+    TCC II — Engenharia de Computação, CEFET-MG Campus Divinópolis<br>
+    Configuração T08: U e R triangulares, D trapezoidal, I binária · inferência min/max/centroide
+  </footer>
+</div>
+
+<script>
+(() => {
+  "use strict";
+
+  const CORES = { baixo:"var(--baixo)", moderado:"var(--moderado)", alto:"var(--alto)", critico:"var(--critico)" };
+
+  async function carregarRegras() {
+    try {
+      const resp = await fetch("/regras");
+      if (!resp.ok) throw new Error("Falha ao carregar regras");
+      const data = await resp.json();
+      renderTabela(data.regras);
+    } catch (e) {
+      document.getElementById("tbody-regras").innerHTML = `<tr><td colspan="5" style="text-align:center;color:var(--critico);padding:2rem">Erro: ${e.message}</td></tr>`;
+    }
+  }
+
+  function renderTabela(regras) {
+    const tbody = document.getElementById("tbody-regras");
+    tbody.innerHTML = regras.map(r => {
+      const classe = r.classe_risco.toLowerCase();
+      const isFallback = r.rotulo === "FB";
+      const premissasHtml = r.premissas.map(p => `<span class="premissa">${p}</span>`).join("");
+      return `
+        <tr class="rule-row ${isFallback ? 'fallback' : ''}">
+          <td class="rule-id">${r.id}</td>
+          <td><span class="pill ${classe}">${r.rotulo}</span></td>
+          <td class="desc">${r.descricao}</td>
+          <td><div class="premissas">${premissasHtml}</div></td>
+          <td><span class="pill ${classe}">${r.classe_risco}</span></td>
+        </tr>`;
+    }).join("");
+  }
+
+  carregarRegras();
+})();
+</script>
+</body>
+</html>

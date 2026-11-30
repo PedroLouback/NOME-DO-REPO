@@ -1,0 +1,853 @@
+{
+  "metadata": {
+    "n_blocks": 3,
+    "n_treatments": 8,
+    "blocks": [
+      "Scen1",
+      "Scen2",
+      "Scen3"
+    ],
+    "treatments": [
+      "T01_all_trap",
+      "T02_all_tri",
+      "T03_hybrid_current",
+      "T04_trap_u_risco",
+      "T05_both_u_d",
+      "T06_tri_u_trap_risco",
+      "T07_trap_u_tri_resto",
+      "T08_tri_u_trap_d_risco"
+    ],
+    "ranking_direction": "descending (rank 1 = highest value)",
+    "note": "Direction matches run_comparison.py (ascending=False for all three metrics). For H_norm, this does NOT align with target range [0.45, 0.55] - see P048/Q17."
+  },
+  "metrics": {
+    "rho": {
+      "friedman": {
+        "chi2": 19.2222,
+        "p_value": 0.007519,
+        "df": 7
+      },
+      "mean_ranks": {
+        "T01_all_trap": 7.6667,
+        "T02_all_tri": 1.6667,
+        "T03_hybrid_current": 4.6667,
+        "T04_trap_u_risco": 5.6667,
+        "T05_both_u_d": 4.0,
+        "T06_tri_u_trap_risco": 7.3333,
+        "T07_trap_u_tri_resto": 1.3333,
+        "T08_tri_u_trap_d_risco": 3.6667
+      },
+      "nemenyi_manual": {
+        "critical_difference": 7.166,
+        "q_alpha": 3.583,
+        "pairwise": [
+          {
+            "treatment_i": "T01_all_trap",
+            "treatment_j": "T02_all_tri",
+            "mean_rank_i": 7.6667,
+            "mean_rank_j": 1.6667,
+            "rank_diff": 6.0,
+            "critical_difference": 7.166,
+            "significant": false
+          },
+          {
+            "treatment_i": "T01_all_trap",
+            "treatment_j": "T03_hybrid_current",
+            "mean_rank_i": 7.6667,
+            "mean_rank_j": 4.6667,
+            "rank_diff": 3.0,
+            "critical_difference": 7.166,
+            "significant": false
+          },
+          {
+            "treatment_i": "T01_all_trap",
+            "treatment_j": "T04_trap_u_risco",
+            "mean_rank_i": 7.6667,
+            "mean_rank_j": 5.6667,
+            "rank_diff": 2.0,
+            "critical_difference": 7.166,
+            "significant": false
+          },
+          {
+            "treatment_i": "T01_all_trap",
+            "treatment_j": "T05_both_u_d",
+            "mean_rank_i": 7.6667,
+            "mean_rank_j": 4.0,
+            "rank_diff": 3.6667,
+            "critical_difference": 7.166,
+            "significant": false
+          },
+          {
+            "treatment_i": "T01_all_trap",
+            "treatment_j": "T06_tri_u_trap_risco",
+            "mean_rank_i": 7.6667,
+            "mean_rank_j": 7.3333,
+            "rank_diff": 0.3333,
+            "critical_difference": 7.166,
+            "significant": false
+          },
+          {
+            "treatment_i": "T01_all_trap",
+            "treatment_j": "T07_trap_u_tri_resto",
+            "mean_rank_i": 7.6667,
+            "mean_rank_j": 1.3333,
+            "rank_diff": 6.3333,
+            "critical_difference": 7.166,
+            "significant": false
+          },
+          {
+            "treatment_i": "T01_all_trap",
+            "treatment_j": "T08_tri_u_trap_d_risco",
+            "mean_rank_i": 7.6667,
+            "mean_rank_j": 3.6667,
+            "rank_diff": 4.0,
+            "critical_difference": 7.166,
+            "significant": false
+          },
+          {
+            "treatment_i": "T02_all_tri",
+            "treatment_j": "T03_hybrid_current",
+            "mean_rank_i": 1.6667,
+            "mean_rank_j": 4.6667,
+            "rank_diff": 3.0,
+            "critical_difference": 7.166,
+            "significant": false
+          },
+          {
+            "treatment_i": "T02_all_tri",
+            "treatment_j": "T04_trap_u_risco",
+            "mean_rank_i": 1.6667,
+            "mean_rank_j": 5.6667,
+            "rank_diff": 4.0,
+            "critical_difference": 7.166,
+            "significant": false
+          },
+          {
+            "treatment_i": "T02_all_tri",
+            "treatment_j": "T05_both_u_d",
+            "mean_rank_i": 1.6667,
+            "mean_rank_j": 4.0,
+            "rank_diff": 2.3333,
+            "critical_difference": 7.166,
+            "significant": false
+          },
+          {
+            "treatment_i": "T02_all_tri",
+            "treatment_j": "T06_tri_u_trap_risco",
+            "mean_rank_i": 1.6667,
+            "mean_rank_j": 7.3333,
+            "rank_diff": 5.6667,
+            "critical_difference": 7.166,
+            "significant": false
+          },
+          {
+            "treatment_i": "T02_all_tri",
+            "treatment_j": "T07_trap_u_tri_resto",
+            "mean_rank_i": 1.6667,
+            "mean_rank_j": 1.3333,
+            "rank_diff": 0.3333,
+            "critical_difference": 7.166,
+            "significant": false
+          },
+          {
+            "treatment_i": "T02_all_tri",
+            "treatment_j": "T08_tri_u_trap_d_risco",
+            "mean_rank_i": 1.6667,
+            "mean_rank_j": 3.6667,
+            "rank_diff": 2.0,
+            "critical_difference": 7.166,
+            "significant": false
+          },
+          {
+            "treatment_i": "T03_hybrid_current",
+            "treatment_j": "T04_trap_u_risco",
+            "mean_rank_i": 4.6667,
+            "mean_rank_j": 5.6667,
+            "rank_diff": 1.0,
+            "critical_difference": 7.166,
+            "significant": false
+          },
+          {
+            "treatment_i": "T03_hybrid_current",
+            "treatment_j": "T05_both_u_d",
+            "mean_rank_i": 4.6667,
+            "mean_rank_j": 4.0,
+            "rank_diff": 0.6667,
+            "critical_difference": 7.166,
+            "significant": false
+          },
+          {
+            "treatment_i": "T03_hybrid_current",
+            "treatment_j": "T06_tri_u_trap_risco",
+            "mean_rank_i": 4.6667,
+            "mean_rank_j": 7.3333,
+            "rank_diff": 2.6667,
+            "critical_difference": 7.166,
+            "significant": false
+          },
+          {
+            "treatment_i": "T03_hybrid_current",
+            "treatment_j": "T07_trap_u_tri_resto",
+            "mean_rank_i": 4.6667,
+            "mean_rank_j": 1.3333,
+            "rank_diff": 3.3333,
+            "critical_difference": 7.166,
+            "significant": false
+          },
+          {
+            "treatment_i": "T03_hybrid_current",
+            "treatment_j": "T08_tri_u_trap_d_risco",
+            "mean_rank_i": 4.6667,
+            "mean_rank_j": 3.6667,
+            "rank_diff": 1.0,
+            "critical_difference": 7.166,
+            "significant": false
+          },
+          {
+            "treatment_i": "T04_trap_u_risco",
+            "treatment_j": "T05_both_u_d",
+            "mean_rank_i": 5.6667,
+            "mean_rank_j": 4.0,
+            "rank_diff": 1.6667,
+            "critical_difference": 7.166,
+            "significant": false
+          },
+          {
+            "treatment_i": "T04_trap_u_risco",
+            "treatment_j": "T06_tri_u_trap_risco",
+            "mean_rank_i": 5.6667,
+            "mean_rank_j": 7.3333,
+            "rank_diff": 1.6667,
+            "critical_difference": 7.166,
+            "significant": false
+          },
+          {
+            "treatment_i": "T04_trap_u_risco",
+            "treatment_j": "T07_trap_u_tri_resto",
+            "mean_rank_i": 5.6667,
+            "mean_rank_j": 1.3333,
+            "rank_diff": 4.3333,
+            "critical_difference": 7.166,
+            "significant": false
+          },
+          {
+            "treatment_i": "T04_trap_u_risco",
+            "treatment_j": "T08_tri_u_trap_d_risco",
+            "mean_rank_i": 5.6667,
+            "mean_rank_j": 3.6667,
+            "rank_diff": 2.0,
+            "critical_difference": 7.166,
+            "significant": false
+          },
+          {
+            "treatment_i": "T05_both_u_d",
+            "treatment_j": "T06_tri_u_trap_risco",
+            "mean_rank_i": 4.0,
+            "mean_rank_j": 7.3333,
+            "rank_diff": 3.3333,
+            "critical_difference": 7.166,
+            "significant": false
+          },
+          {
+            "treatment_i": "T05_both_u_d",
+            "treatment_j": "T07_trap_u_tri_resto",
+            "mean_rank_i": 4.0,
+            "mean_rank_j": 1.3333,
+            "rank_diff": 2.6667,
+            "critical_difference": 7.166,
+            "significant": false
+          },
+          {
+            "treatment_i": "T05_both_u_d",
+            "treatment_j": "T08_tri_u_trap_d_risco",
+            "mean_rank_i": 4.0,
+            "mean_rank_j": 3.6667,
+            "rank_diff": 0.3333,
+            "critical_difference": 7.166,
+            "significant": false
+          },
+          {
+            "treatment_i": "T06_tri_u_trap_risco",
+            "treatment_j": "T07_trap_u_tri_resto",
+            "mean_rank_i": 7.3333,
+            "mean_rank_j": 1.3333,
+            "rank_diff": 6.0,
+            "critical_difference": 7.166,
+            "significant": false
+          },
+          {
+            "treatment_i": "T06_tri_u_trap_risco",
+            "treatment_j": "T08_tri_u_trap_d_risco",
+            "mean_rank_i": 7.3333,
+            "mean_rank_j": 3.6667,
+            "rank_diff": 3.6667,
+            "critical_difference": 7.166,
+            "significant": false
+          },
+          {
+            "treatment_i": "T07_trap_u_tri_resto",
+            "treatment_j": "T08_tri_u_trap_d_risco",
+            "mean_rank_i": 1.3333,
+            "mean_rank_j": 3.6667,
+            "rank_diff": 2.3333,
+            "critical_difference": 7.166,
+            "significant": false
+          }
+        ]
+      },
+      "nemenyi_scp": null
+    },
+    "h_norm": {
+      "friedman": {
+        "chi2": 14.4741,
+        "p_value": 0.043364,
+        "df": 7
+      },
+      "mean_ranks": {
+        "T01_all_trap": 7.0,
+        "T02_all_tri": 5.3333,
+        "T03_hybrid_current": 2.6667,
+        "T04_trap_u_risco": 6.6667,
+        "T05_both_u_d": 2.3333,
+        "T06_tri_u_trap_risco": 5.3333,
+        "T07_trap_u_tri_resto": 5.0,
+        "T08_tri_u_trap_d_risco": 1.6667
+      },
+      "nemenyi_manual": {
+        "critical_difference": 7.166,
+        "q_alpha": 3.583,
+        "pairwise": [
+          {
+            "treatment_i": "T01_all_trap",
+            "treatment_j": "T02_all_tri",
+            "mean_rank_i": 7.0,
+            "mean_rank_j": 5.3333,
+            "rank_diff": 1.6667,
+            "critical_difference": 7.166,
+            "significant": false
+          },
+          {
+            "treatment_i": "T01_all_trap",
+            "treatment_j": "T03_hybrid_current",
+            "mean_rank_i": 7.0,
+            "mean_rank_j": 2.6667,
+            "rank_diff": 4.3333,
+            "critical_difference": 7.166,
+            "significant": false
+          },
+          {
+            "treatment_i": "T01_all_trap",
+            "treatment_j": "T04_trap_u_risco",
+            "mean_rank_i": 7.0,
+            "mean_rank_j": 6.6667,
+            "rank_diff": 0.3333,
+            "critical_difference": 7.166,
+            "significant": false
+          },
+          {
+            "treatment_i": "T01_all_trap",
+            "treatment_j": "T05_both_u_d",
+            "mean_rank_i": 7.0,
+            "mean_rank_j": 2.3333,
+            "rank_diff": 4.6667,
+            "critical_difference": 7.166,
+            "significant": false
+          },
+          {
+            "treatment_i": "T01_all_trap",
+            "treatment_j": "T06_tri_u_trap_risco",
+            "mean_rank_i": 7.0,
+            "mean_rank_j": 5.3333,
+            "rank_diff": 1.6667,
+            "critical_difference": 7.166,
+            "significant": false
+          },
+          {
+            "treatment_i": "T01_all_trap",
+            "treatment_j": "T07_trap_u_tri_resto",
+            "mean_rank_i": 7.0,
+            "mean_rank_j": 5.0,
+            "rank_diff": 2.0,
+            "critical_difference": 7.166,
+            "significant": false
+          },
+          {
+            "treatment_i": "T01_all_trap",
+            "treatment_j": "T08_tri_u_trap_d_risco",
+            "mean_rank_i": 7.0,
+            "mean_rank_j": 1.6667,
+            "rank_diff": 5.3333,
+            "critical_difference": 7.166,
+            "significant": false
+          },
+          {
+            "treatment_i": "T02_all_tri",
+            "treatment_j": "T03_hybrid_current",
+            "mean_rank_i": 5.3333,
+            "mean_rank_j": 2.6667,
+            "rank_diff": 2.6667,
+            "critical_difference": 7.166,
+            "significant": false
+          },
+          {
+            "treatment_i": "T02_all_tri",
+            "treatment_j": "T04_trap_u_risco",
+            "mean_rank_i": 5.3333,
+            "mean_rank_j": 6.6667,
+            "rank_diff": 1.3333,
+            "critical_difference": 7.166,
+            "significant": false
+          },
+          {
+            "treatment_i": "T02_all_tri",
+            "treatment_j": "T05_both_u_d",
+            "mean_rank_i": 5.3333,
+            "mean_rank_j": 2.3333,
+            "rank_diff": 3.0,
+            "critical_difference": 7.166,
+            "significant": false
+          },
+          {
+            "treatment_i": "T02_all_tri",
+            "treatment_j": "T06_tri_u_trap_risco",
+            "mean_rank_i": 5.3333,
+            "mean_rank_j": 5.3333,
+            "rank_diff": 0.0,
+            "critical_difference": 7.166,
+            "significant": false
+          },
+          {
+            "treatment_i": "T02_all_tri",
+            "treatment_j": "T07_trap_u_tri_resto",
+            "mean_rank_i": 5.3333,
+            "mean_rank_j": 5.0,
+            "rank_diff": 0.3333,
+            "critical_difference": 7.166,
+            "significant": false
+          },
+          {
+            "treatment_i": "T02_all_tri",
+            "treatment_j": "T08_tri_u_trap_d_risco",
+            "mean_rank_i": 5.3333,
+            "mean_rank_j": 1.6667,
+            "rank_diff": 3.6667,
+            "critical_difference": 7.166,
+            "significant": false
+          },
+          {
+            "treatment_i": "T03_hybrid_current",
+            "treatment_j": "T04_trap_u_risco",
+            "mean_rank_i": 2.6667,
+            "mean_rank_j": 6.6667,
+            "rank_diff": 4.0,
+            "critical_difference": 7.166,
+            "significant": false
+          },
+          {
+            "treatment_i": "T03_hybrid_current",
+            "treatment_j": "T05_both_u_d",
+            "mean_rank_i": 2.6667,
+            "mean_rank_j": 2.3333,
+            "rank_diff": 0.3333,
+            "critical_difference": 7.166,
+            "significant": false
+          },
+          {
+            "treatment_i": "T03_hybrid_current",
+            "treatment_j": "T06_tri_u_trap_risco",
+            "mean_rank_i": 2.6667,
+            "mean_rank_j": 5.3333,
+            "rank_diff": 2.6667,
+            "critical_difference": 7.166,
+            "significant": false
+          },
+          {
+            "treatment_i": "T03_hybrid_current",
+            "treatment_j": "T07_trap_u_tri_resto",
+            "mean_rank_i": 2.6667,
+            "mean_rank_j": 5.0,
+            "rank_diff": 2.3333,
+            "critical_difference": 7.166,
+            "significant": false
+          },
+          {
+            "treatment_i": "T03_hybrid_current",
+            "treatment_j": "T08_tri_u_trap_d_risco",
+            "mean_rank_i": 2.6667,
+            "mean_rank_j": 1.6667,
+            "rank_diff": 1.0,
+            "critical_difference": 7.166,
+            "significant": false
+          },
+          {
+            "treatment_i": "T04_trap_u_risco",
+            "treatment_j": "T05_both_u_d",
+            "mean_rank_i": 6.6667,
+            "mean_rank_j": 2.3333,
+            "rank_diff": 4.3333,
+            "critical_difference": 7.166,
+            "significant": false
+          },
+          {
+            "treatment_i": "T04_trap_u_risco",
+            "treatment_j": "T06_tri_u_trap_risco",
+            "mean_rank_i": 6.6667,
+            "mean_rank_j": 5.3333,
+            "rank_diff": 1.3333,
+            "critical_difference": 7.166,
+            "significant": false
+          },
+          {
+            "treatment_i": "T04_trap_u_risco",
+            "treatment_j": "T07_trap_u_tri_resto",
+            "mean_rank_i": 6.6667,
+            "mean_rank_j": 5.0,
+            "rank_diff": 1.6667,
+            "critical_difference": 7.166,
+            "significant": false
+          },
+          {
+            "treatment_i": "T04_trap_u_risco",
+            "treatment_j": "T08_tri_u_trap_d_risco",
+            "mean_rank_i": 6.6667,
+            "mean_rank_j": 1.6667,
+            "rank_diff": 5.0,
+            "critical_difference": 7.166,
+            "significant": false
+          },
+          {
+            "treatment_i": "T05_both_u_d",
+            "treatment_j": "T06_tri_u_trap_risco",
+            "mean_rank_i": 2.3333,
+            "mean_rank_j": 5.3333,
+            "rank_diff": 3.0,
+            "critical_difference": 7.166,
+            "significant": false
+          },
+          {
+            "treatment_i": "T05_both_u_d",
+            "treatment_j": "T07_trap_u_tri_resto",
+            "mean_rank_i": 2.3333,
+            "mean_rank_j": 5.0,
+            "rank_diff": 2.6667,
+            "critical_difference": 7.166,
+            "significant": false
+          },
+          {
+            "treatment_i": "T05_both_u_d",
+            "treatment_j": "T08_tri_u_trap_d_risco",
+            "mean_rank_i": 2.3333,
+            "mean_rank_j": 1.6667,
+            "rank_diff": 0.6667,
+            "critical_difference": 7.166,
+            "significant": false
+          },
+          {
+            "treatment_i": "T06_tri_u_trap_risco",
+            "treatment_j": "T07_trap_u_tri_resto",
+            "mean_rank_i": 5.3333,
+            "mean_rank_j": 5.0,
+            "rank_diff": 0.3333,
+            "critical_difference": 7.166,
+            "significant": false
+          },
+          {
+            "treatment_i": "T06_tri_u_trap_risco",
+            "treatment_j": "T08_tri_u_trap_d_risco",
+            "mean_rank_i": 5.3333,
+            "mean_rank_j": 1.6667,
+            "rank_diff": 3.6667,
+            "critical_difference": 7.166,
+            "significant": false
+          },
+          {
+            "treatment_i": "T07_trap_u_tri_resto",
+            "treatment_j": "T08_tri_u_trap_d_risco",
+            "mean_rank_i": 5.0,
+            "mean_rank_j": 1.6667,
+            "rank_diff": 3.3333,
+            "critical_difference": 7.166,
+            "significant": false
+          }
+        ]
+      },
+      "nemenyi_scp": null
+    },
+    "amplitude": {
+      "friedman": {
+        "chi2": 10.9016,
+        "p_value": 0.142967,
+        "df": 7
+      },
+      "mean_ranks": {
+        "T01_all_trap": 4.0,
+        "T02_all_tri": 6.0,
+        "T03_hybrid_current": 1.3333,
+        "T04_trap_u_risco": 6.6667,
+        "T05_both_u_d": 4.0,
+        "T06_tri_u_trap_risco": 4.0,
+        "T07_trap_u_tri_resto": 6.3333,
+        "T08_tri_u_trap_d_risco": 3.6667
+      },
+      "nemenyi_manual": {
+        "critical_difference": 7.166,
+        "q_alpha": 3.583,
+        "pairwise": [
+          {
+            "treatment_i": "T01_all_trap",
+            "treatment_j": "T02_all_tri",
+            "mean_rank_i": 4.0,
+            "mean_rank_j": 6.0,
+            "rank_diff": 2.0,
+            "critical_difference": 7.166,
+            "significant": false
+          },
+          {
+            "treatment_i": "T01_all_trap",
+            "treatment_j": "T03_hybrid_current",
+            "mean_rank_i": 4.0,
+            "mean_rank_j": 1.3333,
+            "rank_diff": 2.6667,
+            "critical_difference": 7.166,
+            "significant": false
+          },
+          {
+            "treatment_i": "T01_all_trap",
+            "treatment_j": "T04_trap_u_risco",
+            "mean_rank_i": 4.0,
+            "mean_rank_j": 6.6667,
+            "rank_diff": 2.6667,
+            "critical_difference": 7.166,
+            "significant": false
+          },
+          {
+            "treatment_i": "T01_all_trap",
+            "treatment_j": "T05_both_u_d",
+            "mean_rank_i": 4.0,
+            "mean_rank_j": 4.0,
+            "rank_diff": 0.0,
+            "critical_difference": 7.166,
+            "significant": false
+          },
+          {
+            "treatment_i": "T01_all_trap",
+            "treatment_j": "T06_tri_u_trap_risco",
+            "mean_rank_i": 4.0,
+            "mean_rank_j": 4.0,
+            "rank_diff": 0.0,
+            "critical_difference": 7.166,
+            "significant": false
+          },
+          {
+            "treatment_i": "T01_all_trap",
+            "treatment_j": "T07_trap_u_tri_resto",
+            "mean_rank_i": 4.0,
+            "mean_rank_j": 6.3333,
+            "rank_diff": 2.3333,
+            "critical_difference": 7.166,
+            "significant": false
+          },
+          {
+            "treatment_i": "T01_all_trap",
+            "treatment_j": "T08_tri_u_trap_d_risco",
+            "mean_rank_i": 4.0,
+            "mean_rank_j": 3.6667,
+            "rank_diff": 0.3333,
+            "critical_difference": 7.166,
+            "significant": false
+          },
+          {
+            "treatment_i": "T02_all_tri",
+            "treatment_j": "T03_hybrid_current",
+            "mean_rank_i": 6.0,
+            "mean_rank_j": 1.3333,
+            "rank_diff": 4.6667,
+            "critical_difference": 7.166,
+            "significant": false
+          },
+          {
+            "treatment_i": "T02_all_tri",
+            "treatment_j": "T04_trap_u_risco",
+            "mean_rank_i": 6.0,
+            "mean_rank_j": 6.6667,
+            "rank_diff": 0.6667,
+            "critical_difference": 7.166,
+            "significant": false
+          },
+          {
+            "treatment_i": "T02_all_tri",
+            "treatment_j": "T05_both_u_d",
+            "mean_rank_i": 6.0,
+            "mean_rank_j": 4.0,
+            "rank_diff": 2.0,
+            "critical_difference": 7.166,
+            "significant": false
+          },
+          {
+            "treatment_i": "T02_all_tri",
+            "treatment_j": "T06_tri_u_trap_risco",
+            "mean_rank_i": 6.0,
+            "mean_rank_j": 4.0,
+            "rank_diff": 2.0,
+            "critical_difference": 7.166,
+            "significant": false
+          },
+          {
+            "treatment_i": "T02_all_tri",
+            "treatment_j": "T07_trap_u_tri_resto",
+            "mean_rank_i": 6.0,
+            "mean_rank_j": 6.3333,
+            "rank_diff": 0.3333,
+            "critical_difference": 7.166,
+            "significant": false
+          },
+          {
+            "treatment_i": "T02_all_tri",
+            "treatment_j": "T08_tri_u_trap_d_risco",
+            "mean_rank_i": 6.0,
+            "mean_rank_j": 3.6667,
+            "rank_diff": 2.3333,
+            "critical_difference": 7.166,
+            "significant": false
+          },
+          {
+            "treatment_i": "T03_hybrid_current",
+            "treatment_j": "T04_trap_u_risco",
+            "mean_rank_i": 1.3333,
+            "mean_rank_j": 6.6667,
+            "rank_diff": 5.3333,
+            "critical_difference": 7.166,
+            "significant": false
+          },
+          {
+            "treatment_i": "T03_hybrid_current",
+            "treatment_j": "T05_both_u_d",
+            "mean_rank_i": 1.3333,
+            "mean_rank_j": 4.0,
+            "rank_diff": 2.6667,
+            "critical_difference": 7.166,
+            "significant": false
+          },
+          {
+            "treatment_i": "T03_hybrid_current",
+            "treatment_j": "T06_tri_u_trap_risco",
+            "mean_rank_i": 1.3333,
+            "mean_rank_j": 4.0,
+            "rank_diff": 2.6667,
+            "critical_difference": 7.166,
+            "significant": false
+          },
+          {
+            "treatment_i": "T03_hybrid_current",
+            "treatment_j": "T07_trap_u_tri_resto",
+            "mean_rank_i": 1.3333,
+            "mean_rank_j": 6.3333,
+            "rank_diff": 5.0,
+            "critical_difference": 7.166,
+            "significant": false
+          },
+          {
+            "treatment_i": "T03_hybrid_current",
+            "treatment_j": "T08_tri_u_trap_d_risco",
+            "mean_rank_i": 1.3333,
+            "mean_rank_j": 3.6667,
+            "rank_diff": 2.3333,
+            "critical_difference": 7.166,
+            "significant": false
+          },
+          {
+            "treatment_i": "T04_trap_u_risco",
+            "treatment_j": "T05_both_u_d",
+            "mean_rank_i": 6.6667,
+            "mean_rank_j": 4.0,
+            "rank_diff": 2.6667,
+            "critical_difference": 7.166,
+            "significant": false
+          },
+          {
+            "treatment_i": "T04_trap_u_risco",
+            "treatment_j": "T06_tri_u_trap_risco",
+            "mean_rank_i": 6.6667,
+            "mean_rank_j": 4.0,
+            "rank_diff": 2.6667,
+            "critical_difference": 7.166,
+            "significant": false
+          },
+          {
+            "treatment_i": "T04_trap_u_risco",
+            "treatment_j": "T07_trap_u_tri_resto",
+            "mean_rank_i": 6.6667,
+            "mean_rank_j": 6.3333,
+            "rank_diff": 0.3333,
+            "critical_difference": 7.166,
+            "significant": false
+          },
+          {
+            "treatment_i": "T04_trap_u_risco",
+            "treatment_j": "T08_tri_u_trap_d_risco",
+            "mean_rank_i": 6.6667,
+            "mean_rank_j": 3.6667,
+            "rank_diff": 3.0,
+            "critical_difference": 7.166,
+            "significant": false
+          },
+          {
+            "treatment_i": "T05_both_u_d",
+            "treatment_j": "T06_tri_u_trap_risco",
+            "mean_rank_i": 4.0,
+            "mean_rank_j": 4.0,
+            "rank_diff": 0.0,
+            "critical_difference": 7.166,
+            "significant": false
+          },
+          {
+            "treatment_i": "T05_both_u_d",
+            "treatment_j": "T07_trap_u_tri_resto",
+            "mean_rank_i": 4.0,
+            "mean_rank_j": 6.3333,
+            "rank_diff": 2.3333,
+            "critical_difference": 7.166,
+            "significant": false
+          },
+          {
+            "treatment_i": "T05_both_u_d",
+            "treatment_j": "T08_tri_u_trap_d_risco",
+            "mean_rank_i": 4.0,
+            "mean_rank_j": 3.6667,
+            "rank_diff": 0.3333,
+            "critical_difference": 7.166,
+            "significant": false
+          },
+          {
+            "treatment_i": "T06_tri_u_trap_risco",
+            "treatment_j": "T07_trap_u_tri_resto",
+            "mean_rank_i": 4.0,
+            "mean_rank_j": 6.3333,
+            "rank_diff": 2.3333,
+            "critical_difference": 7.166,
+            "significant": false
+          },
+          {
+            "treatment_i": "T06_tri_u_trap_risco",
+            "treatment_j": "T08_tri_u_trap_d_risco",
+            "mean_rank_i": 4.0,
+            "mean_rank_j": 3.6667,
+            "rank_diff": 0.3333,
+            "critical_difference": 7.166,
+            "significant": false
+          },
+          {
+            "treatment_i": "T07_trap_u_tri_resto",
+            "treatment_j": "T08_tri_u_trap_d_risco",
+            "mean_rank_i": 6.3333,
+            "mean_rank_j": 3.6667,
+            "rank_diff": 2.6667,
+            "critical_difference": 7.166,
+            "significant": false
+          }
+        ]
+      },
+      "nemenyi_scp": null
+    }
+  }
+}
