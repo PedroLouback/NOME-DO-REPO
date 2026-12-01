@@ -64,13 +64,18 @@ from skfuzzy import control as ctrl
 # Todas as variáveis normalizadas no intervalo [0, 1]
 # ======================================================================
 
-# Umidade do solo (U): T08 usa triangular com partição uniforme
-# Baixa: triang(0.00; 0.17; 0.50)
+# Umidade do solo (U): família triangular com ombros nos extremos (D015, 2026-11-30)
+# Baixa: trap(0.00; 0.00; 0.17; 0.50)   ombro à esquerda: U = 0 tem pertinência 1
 # Média: triang(0.17; 0.50; 0.83)
-# Alta:  triang(0.50; 0.83; 1.00)
+# Alta:  trap(0.50; 0.83; 1.00; 1.00)   ombro à direita: U = 1 tem pertinência 1
+# Antes da D015 (até 2026-11-29): Baixa = triang(0; 0,17; 0,50) e Alta = triang(0,50; 0,83; 1),
+# o que deixava U = 0 e U = 1 sem pertinência em nenhum termo.
+# A D015 vale para todas as configurações em que a umidade usa a família
+# triangular (T02, parte _tri da T05, T06 e T08). Uma lista com 4 pontos na
+# chave "triangular" é construída com trapmf (ombro).
 UMIDADE_MF_PARAMS_T08 = {
     "baixo": {
-        "triangular": [0.00, 0.17, 0.50],
+        "triangular": [0.00, 0.00, 0.17, 0.50],  # ombro (D015)
         "trapezoidal": [0.00, 0.00, 0.30, 0.50],  # Para compatibilidade outras configs
     },
     "medio": {
@@ -78,7 +83,7 @@ UMIDADE_MF_PARAMS_T08 = {
         "trapezoidal": [0.17, 0.40, 0.60, 0.83],
     },
     "alto": {
-        "triangular": [0.50, 0.83, 1.00],
+        "triangular": [0.50, 0.83, 1.00, 1.00],  # ombro (D015)
         "trapezoidal": [0.50, 0.83, 1.00, 1.00],
     },
 }
@@ -184,6 +189,59 @@ DEFAULT_TERMS_LEGACY = {
 
 
 # ======================================================================
+# BASE DE REGRAS — D014 (2026-11-30): 18 regras, uma por combinação
+# Fonte única: claude/plano-correcao-banca-2026-11-30.md, seção 2 (= Regras.md,
+# "Base corrigida (D014)"). A1 foi fundida em C2 (mesmo antecedente); o ID A1
+# fica vago. Regras novas: A5, A6, M5, M6, M7.
+# Critério das novas: com inclinação alta, o risco fica um nível acima do caso
+# com inclinação baixa, mesma umidade e mesmo dano.
+# Colunas: (ID, umidade, inclinação, dano, risco)
+# ======================================================================
+REGRAS_D014: Tuple[Tuple[str, str, str, str, str], ...] = (
+    ("C1", "alto",  "alta",  "alto",  "critico"),
+    ("C2", "alto",  "baixa", "alto",  "critico"),
+    ("C3", "alto",  "alta",  "medio", "critico"),
+    ("A2", "medio", "alta",  "alto",  "alto"),
+    ("A3", "alto",  "baixa", "medio", "alto"),
+    ("A4", "medio", "alta",  "medio", "alto"),
+    ("A5", "baixo", "alta",  "alto",  "alto"),
+    ("A6", "alto",  "alta",  "baixo", "alto"),
+    ("M1", "medio", "baixa", "medio", "moderado"),
+    ("M2", "alto",  "baixa", "baixo", "moderado"),
+    ("M3", "medio", "baixa", "alto",  "moderado"),
+    ("M4", "baixo", "baixa", "alto",  "moderado"),
+    ("M5", "baixo", "alta",  "baixo", "moderado"),
+    ("M6", "baixo", "alta",  "medio", "moderado"),
+    ("M7", "medio", "alta",  "baixo", "moderado"),
+    ("B1", "baixo", "baixa", "baixo", "baixo"),
+    ("B2", "medio", "baixa", "baixo", "baixo"),
+    ("B3", "baixo", "baixa", "medio", "baixo"),
+)
+REGRAS_IDS: Tuple[str, ...] = tuple(r[0] for r in REGRAS_D014)
+
+# Fallback (D016): só proteção contra entrada inválida. Com a base completa,
+# toda entrada válida (U e D em [0, 1], I em {0, 1}) ativa pelo menos uma regra.
+# Quando é chamado, o motor registra o motivo em `fallback_registro` e no log.
+FALLBACK_RISCO = 0.75
+
+import logging as _logging
+_logger = _logging.getLogger("fuzzy_geotech")
+
+
+def _mf_family(universe: np.ndarray, params) -> np.ndarray:
+    """Constrói a MF: 3 pontos = trimf; 4 pontos = trapmf.
+
+    Na família triangular, os termos dos extremos da umidade têm 4 pontos
+    (ombro, D015) e por isso são construídos com trapmf.
+    """
+    if len(params) == 3:
+        return fuzz.trimf(universe, params)
+    if len(params) == 4:
+        return fuzz.trapmf(universe, params)
+    raise ValueError(f"Parâmetros de MF inválidos: {params}")
+
+
+# ======================================================================
 # Main class
 # ======================================================================
 class FuzzyGeotech:
@@ -228,13 +286,11 @@ class FuzzyGeotech:
         self.system: ctrl.ControlSystem | None = None
         self.simulation: ctrl.ControlSystemSimulation | None = None
 
-        # Regras fuzzy (para referência)
-        self._rule_labels = [
-            "C1", "C2", "C3",  # Crítico
-            "A1", "A2", "A3", "A4",  # Alto
-            "M1", "M2", "M3", "M4",  # Moderado
-            "B1", "B2", "B3",  # Baixo
-        ]
+        # Regras fuzzy (IDs na ordem de self.system.rules; D014)
+        self._rule_labels = list(REGRAS_IDS)
+
+        # Registro das chamadas ao fallback (D016): lista de dicts com entrada e motivo
+        self.fallback_registro: List[Dict[str, Any]] = []
 
     # ------------------------------------------------------------------
     # Public API — Configuração T08 (recomendada)
@@ -377,93 +433,22 @@ class FuzzyGeotech:
         self._build_membership_functions("dano", self.dano, self._params_map["dano"])
         self._build_membership_functions("risco", self.risco, self._params_map["risco"])
 
-        # --- Base de regras (conforme Apêndice A do TCC) ---------------
-        u_alto = self._get_rule_term("umidade", "alto")
-        u_medio = self._get_rule_term("umidade", "medio")
-        u_baixo = self._get_rule_term("umidade", "baixo")
-        i_alto = "alta"  # Inclinação sempre usa termos base
-        i_baixo = "baixa"
-        d_alto = self._get_rule_term("dano", "alto")
-        d_medio = self._get_rule_term("dano", "medio")
-        d_baixo = self._get_rule_term("dano", "baixo")
-        r_critico = self._get_rule_term("risco", "critico")
-        r_alto = self._get_rule_term("risco", "alto")
-        r_moderado = self._get_rule_term("risco", "moderado")
-        r_baixo = self._get_rule_term("risco", "baixo")
+        # --- Base de regras (D014: 18 regras, uma por combinação) -------
+        # Montada a partir de REGRAS_D014, na mesma ordem dos IDs. A ordem dos
+        # antecedentes não altera o resultado (E = mínimo).
+        rules = []
+        for _rid, u_t, i_t, d_t, r_t in REGRAS_D014:
+            rule = ctrl.Rule(
+                self.umidade[self._get_rule_term("umidade", u_t)]
+                & self.inclinacao[i_t]  # inclinação sempre usa os termos base
+                & self.dano[self._get_rule_term("dano", d_t)],
+                self.risco[self._get_rule_term("risco", r_t)],
+                label=_rid,
+            )
+            rules.append(rule)
 
-        # Regras de risco crítico
-        rule_c1 = ctrl.Rule(
-            self.umidade[u_alto] & self.inclinacao[i_alto] & self.dano[d_alto],
-            self.risco[r_critico],
-        )
-        rule_c2 = ctrl.Rule(
-            self.umidade[u_alto] & self.dano[d_alto] & self.inclinacao[i_baixo],
-            self.risco[r_critico],
-        )
-        rule_c3 = ctrl.Rule(
-            self.umidade[u_alto] & self.inclinacao[i_alto] & self.dano[d_medio],
-            self.risco[r_critico],
-        )
-
-        # Regras de risco alto
-        rule_a1 = ctrl.Rule(
-            self.umidade[u_alto] & self.dano[d_alto] & self.inclinacao[i_baixo],
-            self.risco[r_alto],
-        )
-        rule_a2 = ctrl.Rule(
-            self.umidade[u_medio] & self.inclinacao[i_alto] & self.dano[d_alto],
-            self.risco[r_alto],
-        )
-        rule_a3 = ctrl.Rule(
-            self.umidade[u_alto] & self.dano[d_medio] & self.inclinacao[i_baixo],
-            self.risco[r_alto],
-        )
-        rule_a4 = ctrl.Rule(
-            self.umidade[u_medio] & self.dano[d_medio] & self.inclinacao[i_alto],
-            self.risco[r_alto],
-        )
-
-        # Regras de risco moderado
-        rule_m1 = ctrl.Rule(
-            self.umidade[u_medio] & self.dano[d_medio] & self.inclinacao[i_baixo],
-            self.risco[r_moderado],
-        )
-        rule_m2 = ctrl.Rule(
-            self.umidade[u_alto] & self.dano[d_baixo] & self.inclinacao[i_baixo],
-            self.risco[r_moderado],
-        )
-        rule_m3 = ctrl.Rule(
-            self.umidade[u_medio] & self.dano[d_alto] & self.inclinacao[i_baixo],
-            self.risco[r_moderado],
-        )
-        rule_m4 = ctrl.Rule(
-            self.umidade[u_baixo] & self.dano[d_alto] & self.inclinacao[i_baixo],
-            self.risco[r_moderado],
-        )
-
-        # Regras de risco baixo
-        rule_b1 = ctrl.Rule(
-            self.umidade[u_baixo] & self.dano[d_baixo] & self.inclinacao[i_baixo],
-            self.risco[r_baixo],
-        )
-        rule_b2 = ctrl.Rule(
-            self.umidade[u_medio] & self.dano[d_baixo] & self.inclinacao[i_baixo],
-            self.risco[r_baixo],
-        )
-        rule_b3 = ctrl.Rule(
-            self.umidade[u_baixo] & self.dano[d_medio] & self.inclinacao[i_baixo],
-            self.risco[r_baixo],
-        )
-
-        # Agrupa todas as 14 regras específicas (SEM fallback no motor fuzzy)
-        # O fallback é tratado na camada de aplicação (fail-safe conservador)
-        rules = [
-            rule_c1, rule_c2, rule_c3,
-            rule_a1, rule_a2, rule_a3, rule_a4,
-            rule_m1, rule_m2, rule_m3, rule_m4,
-            rule_b1, rule_b2, rule_b3,
-        ]
-
+        # Sem regra de fallback no motor fuzzy: a proteção (D016) fica em
+        # simulate() / _simulate_single_with_details() e é registrada.
         self.system = ctrl.ControlSystem(rules)
         self.simulation = ctrl.ControlSystemSimulation(self.system)
 
@@ -482,13 +467,10 @@ class FuzzyGeotech:
                 trap_name = f"{term}_trap"
                 tri_name = f"{term}_tri"
                 var_obj[trap_name] = fuzz.trapmf(var_obj.universe, trap_params)
-                var_obj[tri_name] = fuzz.trimf(var_obj.universe, tri_params)
+                var_obj[tri_name] = _mf_family(var_obj.universe, tri_params)
             else:
                 params = term_params[shape]
-                if shape == "triangular":
-                    var_obj[term] = fuzz.trimf(var_obj.universe, params)
-                else:
-                    var_obj[term] = fuzz.trapmf(var_obj.universe, params)
+                var_obj[term] = _mf_family(var_obj.universe, params)
 
     # ------------------------------------------------------------------
     # Classificação crisp baseada nos cruzamentos das MFs (T08)
@@ -699,6 +681,73 @@ class FuzzyGeotech:
     # ------------------------------------------------------------------
     # Simulation helpers
     # ------------------------------------------------------------------
+    def _validar_entrada(self, umidade: float, inclinacao: float, dano: float) -> Optional[str]:
+        """Devolve o motivo se a entrada for inválida; None se for válida."""
+        valores = {"umidade": umidade, "inclinacao": inclinacao, "dano": dano}
+        for nome, valor in valores.items():
+            try:
+                v = float(valor)
+            except (TypeError, ValueError):
+                return f"{nome} não numérica ({valor!r})"
+            if not np.isfinite(v):
+                return f"{nome} não finita ({valor!r})"
+        if not (0.0 <= float(umidade) <= 1.0):
+            return f"umidade fora de [0, 1] ({umidade})"
+        if not (0.0 <= float(dano) <= 1.0):
+            return f"dano fora de [0, 1] ({dano})"
+        if float(inclinacao) not in (0.0, 1.0):
+            return f"inclinação diferente de 0 ou 1 ({inclinacao})"
+        return None
+
+    def _registrar_fallback(self, umidade, inclinacao, dano, motivo: str) -> float:
+        """Registra a chamada ao fallback (D016) e devolve o risco de proteção."""
+        self.fallback_registro.append(
+            {"umidade": umidade, "inclinacao": inclinacao, "dano": dano, "motivo": motivo}
+        )
+        _logger.warning(
+            "Fallback chamado (U=%r, I=%r, D=%r): %s -> R = %.2f",
+            umidade, inclinacao, dano, motivo, FALLBACK_RISCO,
+        )
+        return FALLBACK_RISCO
+
+    def _inferir(self, umidade: float, inclinacao: float, dano: float) -> Tuple[float, Dict[str, float], Optional[str]]:
+        """
+        Núcleo da inferência. Devolve (risco, forças de disparo por ID, motivo do fallback).
+
+        O fallback (D016) só é chamado quando a entrada é inválida ou, por
+        proteção, quando nenhuma regra dispara. Com a base completa (D014) e as
+        MFs com ombros (D015), o segundo caso não ocorre para entradas válidas
+        (ver scripts/testes_motor.py).
+        """
+        if self.system is None:
+            raise RuntimeError("O sistema fuzzy ainda não foi construído. Chame `build_system` primeiro.")
+        motivo = self._validar_entrada(umidade, inclinacao, dano)
+        if motivo is not None:
+            return self._registrar_fallback(umidade, inclinacao, dano, motivo), {}, motivo
+
+        sim = ctrl.ControlSystemSimulation(self.system)
+        sim.input["umidade"] = float(umidade)
+        sim.input["inclinacao"] = float(inclinacao)
+        sim.input["dano"] = float(dano)
+        try:
+            sim.compute()
+        except (ValueError, AssertionError) as exc:  # scikit-fuzzy sem saída
+            motivo = f"falha no cálculo ({exc})"
+            return self._registrar_fallback(umidade, inclinacao, dano, motivo), {}, motivo
+
+        forcas: Dict[str, float] = {}
+        for idx, rule in enumerate(self.system.rules):
+            forca = float(rule.antecedent.membership_value[sim])
+            if forca > 0.0:
+                rid = self._rule_labels[idx] if idx < len(self._rule_labels) else f"regra_{idx + 1}"
+                forcas[rid] = forca
+
+        if not forcas or "risco" not in sim.output:
+            motivo = "nenhuma regra disparou"
+            return self._registrar_fallback(umidade, inclinacao, dano, motivo), forcas, motivo
+
+        return float(sim.output["risco"]), forcas, None
+
     def simulate(
         self,
         umidade: float,
@@ -720,49 +769,35 @@ class FuzzyGeotech:
         Returns
         -------
         float
-            Índice de risco crisp (0-1).
+            Índice de risco crisp (0-1). Se a entrada for inválida, devolve o
+            fallback (0,75) e registra a chamada em `fallback_registro` (D016).
         """
-        if self.system is None:
-            raise RuntimeError("O sistema fuzzy ainda não foi construído. Chame `build_system` primeiro.")
-        sim = ctrl.ControlSystemSimulation(self.system)
-        sim.input["umidade"] = float(umidade)
-        sim.input["inclinacao"] = float(inclinacao)
-        sim.input["dano"] = float(dano)
-        sim.compute()
-        if "risco" not in sim.output:
-            return 0.0
-        return sim.output["risco"]
+        risco, _, _ = self._inferir(umidade, inclinacao, dano)
+        return risco
 
     def simulate_with_fallback(
         self,
         umidade: float,
         inclinacao: float,
         dano: float,
-        fallback_risk: float = 0.75,
+        fallback_risk: float = FALLBACK_RISCO,
     ) -> Tuple[float, str, bool]:
         """
-        Simula com fallback conservador (fail-safe) para casos sem regra ativada.
-        
-        Conforme TCC: fallback só ativa quando ZERO regras específicas disparam,
-        assumindo risco Alto (0.75) como postura conservadora de segurança.
-        
+        Simula e informa se o fallback (D016) foi usado.
+
+        O fallback é detectado de verdade (entrada inválida ou nenhuma regra
+        disparada), e não mais pela heurística "risco == 0".
+
         Returns
         -------
         tuple
             (risco_crisp, classe_linguistica, fallback_usado)
         """
-        risco = self.simulate(umidade, inclinacao, dano)
-        fallback_used = False
-        
-        # Verifica se alguma regra disparou (força > 0)
-        # No scikit-fuzzy, se nenhuma regra dispara, a saída pode ser 0 ou undefined
-        # Usamos heurística: se risco == 0 e entradas não são todas baixas, pode ser fallback
-        if risco == 0.0 and not (umidade < 0.2 and dano < 0.2 and inclinacao == 0):
+        risco, _, motivo = self._inferir(umidade, inclinacao, dano)
+        fallback_used = motivo is not None
+        if fallback_used:
             risco = fallback_risk
-            fallback_used = True
-        
-        classe = self.classify_risk(risco)
-        return risco, classe, fallback_used
+        return risco, self.classify_risk(risco), fallback_used
 
     def simulate_grid(
         self,
@@ -789,29 +824,20 @@ class FuzzyGeotech:
         dano: float,
     ) -> dict:
         """
-        Simulação puntual com detalhes completos para análise.
+        Simulação puntual com detalhes: risco, regras ativadas (força > 0) com a
+        força de disparo, graus de pertinência das entradas e da saída e uso do
+        fallback (D016).
         """
-        if self.system is None:
-            raise RuntimeError("Sistema não construído. Chame build_system() primeiro.")
-
-        sim = ctrl.ControlSystemSimulation(self.system)
-        sim.input["umidade"] = float(umidade)
-        sim.input["inclinacao"] = float(inclinacao)
-        sim.input["dano"] = float(dano)
-        sim.compute()
-
-        if "risco" not in sim.output:
-            risco_val = 0.0
-        else:
-            risco_val = float(sim.output["risco"])
+        risco_val, forcas, motivo = self._inferir(umidade, inclinacao, dano)
 
         # Graus de pertinência das entradas
         input_mf = {}
-        for var_name, var_val in [("umidade", umidade), ("inclinacao", inclinacao), ("dano", dano)]:
-            var_obj = getattr(self, var_name)
-            for term in var_obj.terms:
-                mf_val = fuzz.interp_membership(var_obj.universe, var_obj[term].mf, var_val)
-                input_mf[f"{var_name}_{term}"] = float(mf_val)
+        if motivo is None or motivo == "nenhuma regra disparou":
+            for var_name, var_val in [("umidade", umidade), ("inclinacao", inclinacao), ("dano", dano)]:
+                var_obj = getattr(self, var_name)
+                for term in var_obj.terms:
+                    mf_val = fuzz.interp_membership(var_obj.universe, var_obj[term].mf, float(var_val))
+                    input_mf[f"{var_name}_{term}"] = float(mf_val)
 
         # Graus de pertinência da saída
         output_mf = {}
@@ -819,22 +845,17 @@ class FuzzyGeotech:
             mf_val = fuzz.interp_membership(self.risco.universe, self.risco[term].mf, risco_val)
             output_mf[f"risco_{term}"] = float(mf_val)
 
-        # Regras ativadas (simplificado - scikit-fuzzy não expõe força de disparo diretamente)
-        activated_rules = []
-        for i, rule in enumerate(self.system.rules):
-            # Verifica se a regra dispara avaliando premissas
-            try:
-                # Simplificação: lista todas as regras (poderiam filtrar por força > 0)
-                activated_rules.append(self._rule_labels[i] if i < len(self._rule_labels) else f"regra_{i+1}")
-            except:
-                activated_rules.append(f"regra_{i+1}")
+        # Regras ativadas: só as com força > 0, na ordem da base (D014)
+        activated_rules = [rid for rid in self._rule_labels if rid in forcas]
 
         return {
-            "risco_crisp": risco_val,
+            "risco_crisp": float(risco_val),
             "output_mf_degrees": output_mf,
             "activated_rules": activated_rules,
-            "rule_firing_strengths": {},
+            "rule_firing_strengths": {rid: round(forcas[rid], 6) for rid in activated_rules},
             "input_mf_degrees": input_mf,
+            "fallback_usado": motivo is not None,
+            "fallback_motivo": motivo or "",
         }
 
     def simulate_from_csv(
@@ -894,12 +915,10 @@ class FuzzyGeotech:
                 row["umidade"], row["inclinacao"], dano_vals[idx]
             )
 
-            # Aplica fallback se solicitado
+            # Fallback (D016): só proteção; já aplicado e registrado em _inferir().
+            # Os parâmetros use_fallback e fallback_risk ficam por compatibilidade.
             risco_val = detalhes["risco_crisp"]
-            fallback_used = False
-            if use_fallback and risco_val == 0.0 and not (row["umidade"] < 0.2 and dano_vals[idx] < 0.2 and row["inclinacao"] == 0):
-                risco_val = fallback_risk
-                fallback_used = True
+            fallback_used = detalhes["fallback_usado"]
 
             classe = self.classify_risk(risco_val)
 
@@ -910,6 +929,7 @@ class FuzzyGeotech:
                 "risco_crisp": risco_val,
                 "risco_classe": classe,
                 "fallback_usado": fallback_used,
+                "n_regras_ativadas": len(detalhes["activated_rules"]),
             }
             for k, v in detalhes["output_mf_degrees"].items():
                 record[k] = v
@@ -1036,7 +1056,7 @@ class FuzzyGeotech:
                 for shape_type in ["trapezoidal", "triangular"]:
                     if shape_type in shapes:
                         params_shape = shapes[shape_type]
-                        if shape_type == "triangular":
+                        if len(params_shape) == 3:
                             a, b, c = params_shape
                             latex += f"{var_name} & {term} & {shape_type.capitalize()} & {a:.3f} & {b:.3f} & {c:.3f} & - \\\\\n"
                         else:
@@ -1055,21 +1075,12 @@ class FuzzyGeotech:
         language: str = "pt"
     ) -> str:
         """Gera tabela LaTeX com base de regras fuzzy (Apêndice A do TCC)."""
+        nomes = {"baixo": "Baixa", "medio": "Média", "alto": "Alta", "alta": "Alta", "baixa": "Baixa"}
+        nomes_d = {"baixo": "Baixo", "medio": "Médio", "alto": "Alto"}
+        nomes_r = {"baixo": "Baixo", "moderado": "Moderado", "alto": "Alto", "critico": "Crítico"}
         rules_data = [
-            ("C1", "Alta", "Alta", "Alto", "Crítico", "cenário ``tudo ruim''"),
-            ("C2", "Alta", "Baixa", "Alto", "Crítico", "dano alto + solo úmido"),
-            ("C3", "Alta", "Alta", "Médio", "Crítico", "umidade alta + inclinação alta"),
-            ("A1", "Alta", "Baixa", "Alto", "Alto", "umidade alta + dano alto"),
-            ("A2", "Média", "Alta", "Alto", "Alto", "deslocamento + dano forte"),
-            ("A3", "Alta", "Baixa", "Médio", "Alto", "água alta + dano moderado"),
-            ("A4", "Média", "Alta", "Médio", "Alto", "sinais medianos"),
-            ("M1", "Média", "Baixa", "Médio", "Moderado", "umidade média + dano médio"),
-            ("M2", "Alta", "Baixa", "Baixo", "Moderado", "solo úmido, sem dano"),
-            ("M3", "Média", "Baixa", "Alto", "Moderado", "dano forte, solo menos úmido"),
-            ("M4", "Baixa", "Baixa", "Alto", "Moderado", "dano visual em solo seco"),
-            ("B1", "Baixa", "Baixa", "Baixo", "Baixo", "tudo tranquilo"),
-            ("B2", "Média", "Baixa", "Baixo", "Baixo", "umidade média sem dano"),
-            ("B3", "Baixa", "Baixa", "Médio", "Baixo", "ruído da CNN"),
+            (rid, nomes[u], nomes[i], nomes_d[d], nomes_r[r], "")
+            for rid, u, i, d, r in REGRAS_D014
         ]
 
         latex = "\\begin{table}[htbp]\n\\centering\n\\caption{Base de regras fuzzy (Apêndice A do TCC)}\n"
@@ -1123,9 +1134,9 @@ class FuzzyGeotech:
             report.append(f"#### {var_name}\n\n")
             for term, shapes in params_map.items():
                 for shape_type, params in shapes.items():
-                    if shape_type == "trapezoidal":
+                    if len(params) == 4:
                         a, b, c, d = params
-                        report.append(f"- **{term} (trapezoidal)**: [a={a:.2f}, b={b:.2f}, c={c:.2f}, d={d:.2f}]\n")
+                        report.append(f"- **{term} ({shape_type}, 4 pontos)**: [a={a:.2f}, b={b:.2f}, c={c:.2f}, d={d:.2f}]\n")
                     else:
                         a, b, c = params
                         report.append(f"- **{term} (triangular)**: [a={a:.2f}, b={b:.2f}, c={c:.2f}]\n")
@@ -1148,35 +1159,17 @@ class FuzzyGeotech:
 
         # Regras
         report.append("## 2. Base de Regras Fuzzy (Apêndice A do TCC)\n\n")
-        report.append("As 14 regras SE-ENTÃO formuladas pelo autor:\n\n")
-
-        report.append("### Regras de Risco Crítico (C1-C3)\n\n")
-        report.append("- **C1**: Umidade ALTA + Inclinação ALTA + Dano ALTO → Risco CRÍTICO\n")
-        report.append("- **C2**: Umidade ALTA + Dano ALTO + Inclinação BAIXA → Risco CRÍTICO\n")
-        report.append("- **C3**: Umidade ALTA + Inclinação ALTA + Dano MÉDIO → Risco CRÍTICO\n\n")
-
-        report.append("### Regras de Risco Alto (A1-A4)\n\n")
-        report.append("- **A1**: Umidade ALTA + Dano ALTO + Inclinação BAIXA → Risco ALTO\n")
-        report.append("- **A2**: Umidade MÉDIA + Inclinação ALTA + Dano ALTO → Risco ALTO\n")
-        report.append("- **A3**: Umidade ALTA + Dano MÉDIO + Inclinação BAIXA → Risco ALTO\n")
-        report.append("- **A4**: Umidade MÉDIA + Dano MÉDIO + Inclinação ALTA → Risco ALTO\n\n")
-
-        report.append("### Regras de Risco Moderado (M1-M4)\n\n")
-        report.append("- **M1**: Umidade MÉDIA + Dano MÉDIO + Inclinação BAIXA → Risco MODERADO\n")
-        report.append("- **M2**: Umidade ALTA + Dano BAIXO + Inclinação BAIXA → Risco MODERADO\n")
-        report.append("- **M3**: Umidade MÉDIA + Dano ALTO + Inclinação BAIXA → Risco MODERADO\n")
-        report.append("- **M4**: Umidade BAIXA + Dano ALTO + Inclinação BAIXA → Risco MODERADO\n\n")
-
-        report.append("### Regras de Risco Baixo (B1-B3)\n\n")
-        report.append("- **B1**: Umidade BAIXA + Dano BAIXO + Inclinação BAIXA → Risco BAIXO\n")
-        report.append("- **B2**: Umidade MÉDIA + Dano BAIXO + Inclinação BAIXA → Risco BAIXO\n")
-        report.append("- **B3**: Umidade BAIXA + Dano MÉDIO + Inclinação BAIXA → Risco BAIXO\n\n")
-
-        report.append("**Nota**: C2 e A1 compartilham antecedentes (umidade alta, dano alto, inclinação baixa). ")
-        report.append("A regra C2 foi formulada com a condição de que a umidade fosse \"muito alta em termos de pertinência\", ")
-        report.append("o que não é implementado no motor fuzzy atual. ")
-        report.append("Uma regra de fallback conservadora (risco Alto = 0,75) é aplicada na camada de aplicação ")
-        report.append("apenas quando **zero** regras específicas disparam.\n\n")
+        report.append("As 18 regras SE-ENTÃO formuladas pelo autor (D014, uma por combinação):\n\n")
+        nomes = {"baixo": "BAIXA", "medio": "MÉDIA", "alto": "ALTA", "alta": "ALTA", "baixa": "BAIXA"}
+        nomes_d = {"baixo": "BAIXO", "medio": "MÉDIO", "alto": "ALTO"}
+        nomes_r = {"baixo": "BAIXO", "moderado": "MODERADO", "alto": "ALTO", "critico": "CRÍTICO"}
+        for rid, u, i, d, r in REGRAS_D014:
+            report.append(
+                f"- **{rid}**: Umidade {nomes[u]} + Inclinação {nomes[i]} + Dano {nomes_d[d]} → Risco {nomes_r[r]}\n"
+            )
+        report.append("\n**Nota**: A1 foi fundida em C2 (mesmo antecedente); o ID A1 ficou vago. ")
+        report.append("Com a base completa, toda entrada válida ativa pelo menos uma regra. ")
+        report.append("O fallback (risco 0,75) fica só como proteção contra entrada inválida (D016).\n\n")
 
         report.append("---\n\n")
 

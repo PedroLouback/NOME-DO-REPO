@@ -1,0 +1,2 @@
+n,U_min,U_max,U_media,U_mediana,I_inclinado,D_media,R_media,R_dp_pop,R_dp_amostral,R_min,R_max,regras_media,regras_max,sem_regra,fallback,rho_D_R,n_baixo,n_moderado,n_alto,n_critico,pct_baixo,pct_moderado,pct_alto,pct_critico
+88,0.27,0.77,0.7357954545454546,0.73,0,0.5248305941369139,0.5243382400332322,0.1521922732455669,0.15306444241010375,0.31970809202292216,0.7209296353364154,2.909090909090909,4,0,0,0.9437013709104434,0,37,51,0,0.0,42.04545454545455,57.95454545454546,0.0

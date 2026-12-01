@@ -41,19 +41,14 @@ if str(ENGINE_DIR) not in sys.path:
     sys.path.insert(0, str(ENGINE_DIR))
 
 from skfuzzy.control.controlsystem import CrispValueCalculator  # noqa: E402
-from fuzzy_geotech import FuzzyGeotech  # noqa: E402
+from fuzzy_geotech import FuzzyGeotech, REGRAS_D014, REGRAS_IDS  # noqa: E402
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
 logger = logging.getLogger("fuzzy_geotech.api")
 
 CLASSES = ("baixo", "moderado", "alto", "critico")
-# Ordem da base de regras em FuzzyGeotech.build_system(): 14 regras (sem fallback).
-RULE_LABELS = (
-    "C1", "C2", "C3",
-    "A1", "A2", "A3", "A4",
-    "M1", "M2", "M3", "M4",
-    "B1", "B2", "B3",
-)
+# Ordem da base de regras em FuzzyGeotech.build_system(): 18 regras (D014), lidas do motor.
+RULE_LABELS = REGRAS_IDS
 
 # ──────────────────────────────────────────────────────────────
 # Sistema fuzzy T08 — construído uma única vez na inicialização
@@ -280,37 +275,22 @@ def _todas_regras() -> List[RegraCompleta]:
     """
     Constrói a lista completa de regras com descrições em linguagem natural.
     """
-    # Mapeia rótulo da base para descrição legível
-    descricoes = {
-        "C1": ("Se a umidade é ALTA e a inclinação é ALTA e o dano é ALTO, então o risco é CRÍTICO.",
-               ["Umidade ALTA", "Inclinação ALTA", "Dano ALTO"], "crítico", "Crítico"),
-        "C2": ("Se a umidade é ALTA e o dano é ALTO e a inclinação é BAIXA, então o risco é CRÍTICO.",
-               ["Umidade ALTA", "Dano ALTO", "Inclinação BAIXA"], "crítico", "Crítico"),
-        "C3": ("Se a umidade é ALTA e a inclinação é ALTA e o dano é MÉDIO, então o risco é CRÍTICO.",
-               ["Umidade ALTA", "Inclinação ALTA", "Dano MÉDIO"], "crítico", "Crítico"),
-        "A1": ("Se a umidade é ALTA e o dano é ALTO e a inclinação é BAIXA, então o risco é ALTO.",
-               ["Umidade ALTA", "Dano ALTO", "Inclinação BAIXA"], "alto", "Alto"),
-        "A2": ("Se a umidade é MÉDIA e a inclinação é ALTA e o dano é ALTO, então o risco é ALTO.",
-               ["Umidade MÉDIA", "Inclinação ALTA", "Dano ALTO"], "alto", "Alto"),
-        "A3": ("Se a umidade é ALTA e o dano é MÉDIO e a inclinação é BAIXA, então o risco é ALTO.",
-               ["Umidade ALTA", "Dano MÉDIO", "Inclinação BAIXA"], "alto", "Alto"),
-        "A4": ("Se a umidade é MÉDIA e o dano é MÉDIO e a inclinação é ALTA, então o risco é ALTO.",
-               ["Umidade MÉDIA", "Dano MÉDIO", "Inclinação ALTA"], "alto", "Alto"),
-        "M1": ("Se a umidade é MÉDIA e o dano é MÉDIO e a inclinação é BAIXA, então o risco é MODERADO.",
-               ["Umidade MÉDIA", "Dano MÉDIO", "Inclinação BAIXA"], "moderado", "Moderado"),
-        "M2": ("Se a umidade é ALTA e o dano é BAIXO e a inclinação é BAIXA, então o risco é MODERADO.",
-               ["Umidade ALTA", "Dano BAIXO", "Inclinação BAIXA"], "moderado", "Moderado"),
-        "M3": ("Se a umidade é MÉDIA e o dano é ALTO e a inclinação é BAIXA, então o risco é MODERADO.",
-               ["Umidade MÉDIA", "Dano ALTO", "Inclinação BAIXA"], "moderado", "Moderado"),
-        "M4": ("Se a umidade é BAIXA e o dano é ALTO e a inclinação é BAIXA, então o risco é MODERADO.",
-               ["Umidade BAIXA", "Dano ALTO", "Inclinação BAIXA"], "moderado", "Moderado"),
-        "B1": ("Se a umidade é BAIXA e o dano é BAIXO e a inclinação é BAIXA, então o risco é BAIXO.",
-               ["Umidade BAIXA", "Dano BAIXO", "Inclinação BAIXA"], "baixo", "Baixo"),
-        "B2": ("Se a umidade é MÉDIA e o dano é BAIXO e a inclinação é BAIXA, então o risco é BAIXO.",
-               ["Umidade MÉDIA", "Dano BAIXO", "Inclinação BAIXA"], "baixo", "Baixo"),
-        "B3": ("Se a umidade é BAIXA e o dano é MÉDIO e a inclinação é BAIXA, então o risco é BAIXO.",
-               ["Umidade BAIXA", "Dano MÉDIO", "Inclinação BAIXA"], "baixo", "Baixo"),
-    }
+    # Descrições geradas da tabela do motor (D014), para não haver duas fontes
+    nome_u = {"baixo": "BAIXA", "medio": "MÉDIA", "alto": "ALTA"}
+    nome_i = {"baixa": "BAIXA", "alta": "ALTA"}
+    nome_d = {"baixo": "BAIXO", "medio": "MÉDIO", "alto": "ALTO"}
+    nome_r = {"baixo": ("BAIXO", "baixo", "Baixo"), "moderado": ("MODERADO", "moderado", "Moderado"),
+              "alto": ("ALTO", "alto", "Alto"), "critico": ("CRÍTICO", "crítico", "Crítico")}
+    descricoes = {}
+    for rotulo, u, i, d, r in REGRAS_D014:
+        texto_r, conseq, classe = nome_r[r]
+        descricoes[rotulo] = (
+            f"Se a umidade é {nome_u[u]} e a inclinação é {nome_i[i]} e o dano é {nome_d[d]}, "
+            f"então o risco é {texto_r}.",
+            [f"Umidade {nome_u[u]}", f"Inclinação {nome_i[i]}", f"Dano {nome_d[d]}"],
+            conseq,
+            classe,
+        )
 
     regras = []
     for indice, rotulo in enumerate(RULE_LABELS):
@@ -357,7 +337,7 @@ async def health() -> HealthResponse:
 
 @app.get("/regras", response_model=RegrasResponse)
 async def listar_regras() -> RegrasResponse:
-    """Retorna a lista completa das 14 regras e da regra de fallback com descrições em linguagem natural."""
+    """Retorna a lista completa das 18 regras (D014) com descrições em linguagem natural."""
     return RegrasResponse(regras=_todas_regras())
 
 
@@ -385,11 +365,12 @@ async def infer(req: InferRequest) -> InferResponse:
         if abs(float(detalhes["risco_crisp"]) - risco) > 1e-6:
             logger.warning("Divergência entre simulate() e detalhes: %s", risco)
 
-        # Fallback conservador: se nenhuma regra específica disparou (ex: U=0 ou U=1),
-        # assume risco ALTO como postura conservadora de segurança.
+        # Fallback (D016): só proteção. Com a base completa (D014) e os ombros da
+        # umidade (D015), toda entrada válida ativa pelo menos uma regra; o
+        # motor registra cada chamada em fg.fallback_registro.
         if not alguma_regra:
             logger.warning(
-                "Nenhuma regra específica disparou (U=%.2f, I=%d, D=%.2f) — fallback conservador: risco ALTO",
+                "Nenhuma regra disparou (U=%.2f, I=%d, D=%.2f) — fallback de proteção: risco ALTO",
                 req.umidade, req.inclinacao, req.dano
             )
             risco = 0.75  # Risco ALTO (conservador)

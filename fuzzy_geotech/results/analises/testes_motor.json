@@ -1,0 +1,45 @@
+{
+ "a": true,
+ "b": true,
+ "c": true,
+ "d": true,
+ "todos": true,
+ "c_detalhe": {
+  "U": {
+   "pior": -0.0036261279724010276,
+   "onde": "I=0, U 0.34->0.35, D=0.24",
+   "n_1e-6": 1449,
+   "n_1e-3": 254,
+   "quedas_classe": 0
+  },
+  "D": {
+   "pior": -0.011108179237159677,
+   "onde": "I=0, U=0.64, D 0.72->0.73",
+   "n_1e-6": 1973,
+   "n_1e-3": 972,
+   "quedas_classe": 15
+  },
+  "I": {
+   "pior": 0.0,
+   "onde": "U=0.84, D=0.80",
+   "ganho_medio": 0.22399394032707617,
+   "ganho_max": 0.2833333333333333,
+   "quedas_classe": 0
+  }
+ },
+ "b_sem_regra": 0,
+ "b_regras_min": 1,
+ "b_regras_max": 4,
+ "d_extremos": {
+  "0.0": {
+   "baixo": 1.0,
+   "medio": 0.0,
+   "alto": 0.0
+  },
+  "1.0": {
+   "baixo": 0.0,
+   "medio": 0.0,
+   "alto": 1.0
+  }
+ }
+}

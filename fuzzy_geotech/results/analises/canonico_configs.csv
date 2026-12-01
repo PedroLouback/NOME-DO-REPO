@@ -1,0 +1,9 @@
+config,R,classe_cortes,regras
+T01_all_trap,0.5233868577960705,moderado,C2 (0.20); A3 (0.60); M1 (0.48); M3 (0.20)
+T02_all_tri,0.503384615384616,moderado,A3 (0.28); M1 (0.28)
+T03_hybrid_current,0.5692237081685195,alto,C2 (0.20); A3 (0.28); M1 (0.28); M3 (0.20)
+T04_trap_u_risco,0.5000000000000003,moderado,A3 (0.28); M1 (0.28)
+T05_both_u_d,0.5560242037029551,alto,C2 (0.20); A3 (0.60); M1 (0.48); M3 (0.20)
+T06_tri_u_trap_risco,0.5563935687025671,alto,C2 (0.20); A3 (0.60); M1 (0.33); M3 (0.20)
+T07_trap_u_tri_resto,0.503384615384616,moderado,A3 (0.28); M1 (0.28)
+T08_tri_u_trap_d_risco,0.5772190388691442,alto,C2 (0.20); A3 (0.60); M1 (0.33); M3 (0.20)

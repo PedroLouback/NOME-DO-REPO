@@ -65,7 +65,7 @@
   <header>
     <p class="eyebrow">TCC II · CEFET-MG · Engenharia de Computação</p>
     <h1>Todas as Regras do Sistema Fuzzy</h1>
-    <p class="lead">O sistema Mamdani (configuração T08) usa 14 regras específicas + 1 regra de fallback. Cada regra combina as três entradas — umidade (U), inclinação (I) e dano (D) — para determinar a classe de risco. Clique no botão abaixo para voltar à calculadora.</p>
+    <p class="lead">O sistema Mamdani (configuração T08) usa 18 regras, uma para cada combinação das entradas. O fallback fica só como proteção contra entrada inválida. Cada regra combina as três entradas — umidade (U), inclinação (I) e dano (D) — para determinar a classe de risco. Clique no botão abaixo para voltar à calculadora.</p>
   </header>
 
   <div class="actions">
@@ -75,7 +75,7 @@
   <section class="card" aria-labelledby="tabela-regras">
     <div class="card-head">
       <h2 id="tabela-regras">Tabela completa de regras</h2>
-      <span class="tag">14 regras + fallback · Mamdani T08</span>
+      <span class="tag">18 regras · Mamdani T08</span>
     </div>
     <table>
       <thead>
@@ -100,7 +100,7 @@
       <li><strong>Força de disparo:</strong> quando você preenche U, I e D na calculadora, o sistema calcula em que grau cada condição é atendida (de 0 a 1). O mínimo entre as três condições é a “força” da regra.</li>
       <li><strong>Apenas regras que disparam aparecem no cálculo:</strong> se uma condição tem grau 0, a regra não contribui para o resultado final.</li>
       <li><strong>Agregação:</strong> para cada classe de risco (Baixo, Moderado, Alto, Crítico), pega-se a maior força entre as regras dessa classe. Esses quatro valores formam a curva final de risco.</li>
-      <li><strong>Regra de fallback (FB):</strong> é uma rede de segurança. Se nenhuma das 14 regras específicas disparar (por exemplo, em U=0 ou U=1 onde as funções de pertinência zeram), a FB garante que o sistema ainda produza uma saída (risco BAIXO).</li>
+      <li><strong>Fallback:</strong> é só uma proteção contra entrada inválida (fora de [0; 1] ou inclinação diferente de 0 e 1). Com as 18 regras, toda entrada válida ativa pelo menos uma regra, e o fallback não é usado.</li>
       <li><strong>Inclinação (I):</strong> é binária — 0 = NORMAL (baixa), 1 = INCLINADO (alta). Não tem função de pertinência; entra direto na regra como “BAIXA” ou “ALTA”.</li>
     </ul>
   </section>

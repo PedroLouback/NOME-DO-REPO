@@ -38,7 +38,13 @@ import numpy as np
 from scipy.stats import spearmanr
 
 RAIZ = Path(__file__).resolve().parents[1]
-RESULTADOS = RAIZ / "fuzzy_geotech" / "results"
+# results/ ao lado do motor; se não existir (checkout da Monografia sem results/),
+# usa a do repositório TCC/fuzzy_geotech (2026-11-30).
+RESULTADOS = next(
+    (c for c in (RAIZ / "fuzzy_geotech" / "results", RAIZ.parent / "TCC" / "fuzzy_geotech" / "results")
+     if (c / "T08_tri_u_trap_d_risco").is_dir()),
+    RAIZ / "fuzzy_geotech" / "results",
+)
 CONFIG = "T08_tri_u_trap_d_risco"
 SAIDA = RESULTADOS / "IC95_T08.csv"
 
@@ -203,9 +209,9 @@ def main() -> int:
     if "--check" in sys.argv[1:]:
         referencia = SAIDA.read_text(encoding="utf-8")
         if texto == referencia:
-            print(f"\nOK: {SAIDA.relative_to(RAIZ)} reproduzido byte a byte.")
+            print(f"\nOK: {SAIDA} reproduzido byte a byte.")
             return 0
-        print(f"\nDIVERGÊNCIA em {SAIDA.relative_to(RAIZ)}")
+        print(f"\nDIVERGÊNCIA em {SAIDA}")
         for numero, (gerado, esperado) in enumerate(
             zip(texto.splitlines(), referencia.splitlines()), start=1
         ):
@@ -221,7 +227,7 @@ def main() -> int:
     with SAIDA.open("w", encoding="utf-8", newline="") as arquivo:
         arquivo.write(texto)
 
-    print(f"\nArquivo gravado: {SAIDA.relative_to(RAIZ)}")
+    print(f"\nArquivo gravado: {SAIDA}")
     return 0
 
 

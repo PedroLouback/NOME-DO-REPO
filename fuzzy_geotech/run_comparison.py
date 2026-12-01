@@ -140,6 +140,19 @@ def compute_metrics(df: pd.DataFrame) -> dict:
                 n_rules_activated += len(val)
         n_rules_activated = n_rules_activated / n_total
 
+    # Classes pelos cortes da classificação do TCC (cruzamentos 0,225 / 0,525 / 0,775).
+    # As faixas uniformes acima (0,25 / 0,50 / 0,75) ficam para a entropia, como
+    # nas versões anteriores (reprodução do Apêndice C).
+    cortes = {"baixo": 0.0, "moderado": 0.0, "alto": 0.0, "critico": 0.0}
+    for k, lo, hi in [("baixo", 0.0, 0.225), ("moderado", 0.225, 0.525), ("alto", 0.525, 0.775), ("critico", 0.775, 1.01)]:
+        cortes[k] = float(((risco >= lo) & (risco < hi)).sum() / n_total)
+    props_c = np.array([v for v in cortes.values() if v > 0])
+    norm_entropy_cortes = float(-np.sum(props_c * np.log2(props_c)) / np.log2(4)) if len(props_c) else 0.0
+
+    n_regras = np.array([len(v.split(";")) if isinstance(v, str) and v else 0 for v in df["activated_rules"]]) \
+        if "activated_rules" in df.columns else np.zeros(n_total)
+    n_fallback = int(df["fallback_usado"].sum()) if "fallback_usado" in df.columns else 0
+
     return {
         "n_amostras": n_total,
         "risco_media": float(np.mean(risco)),
@@ -160,6 +173,14 @@ def compute_metrics(df: pd.DataFrame) -> dict:
         "spearman_umidade_risco_rho": round(float(rho_umidade_risco), 4),
         "spearman_umidade_risco_p": round(float(p_umidade_risco), 6),
         "regras_ativadas_media": round(float(n_rules_activated), 2),
+        "regras_ativadas_max": int(n_regras.max()),
+        "amostras_sem_regra": int((n_regras == 0).sum()),
+        "fallback_chamado": n_fallback,
+        "classe_baixo_pct_cortes": round(cortes["baixo"] * 100, 1),
+        "classe_moderado_pct_cortes": round(cortes["moderado"] * 100, 1),
+        "classe_alto_pct_cortes": round(cortes["alto"] * 100, 1),
+        "classe_critico_pct_cortes": round(cortes["critico"] * 100, 1),
+        "shannon_norm_entropy_cortes": round(norm_entropy_cortes, 4),
     }
 
 

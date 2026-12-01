@@ -349,7 +349,7 @@
               Aqui estão as regras que "dispararam" para esta entrada. Cada regra combina as três
               condições (umidade, inclinação, dano) com um <strong>mínimo</strong> entre elas.
               A força (de 0 a 1) indica o quanto a regra se aplica à situação atual.
-              <a href="/regras/html" target="_blank" class="btn-ghost" style="margin-left:.75rem; text-decoration:underline; font-weight:600; color:var(--primary); cursor:pointer;">Ver as 14 regras explicadas →</a>
+              <a href="/regras/html" target="_blank" class="btn-ghost" style="margin-left:.75rem; text-decoration:underline; font-weight:600; color:var(--primary); cursor:pointer;">Ver as 18 regras explicadas →</a>
             </p>
             <table>
               <thead><tr><th>Regra</th><th>O que ela diz</th><th>Força</th><th class="bar-cell">Grau</th></tr></thead>
@@ -601,27 +601,31 @@
   function renderRegras(regras) {
     const corpo = $("tbody-rules");
     if (!regras || regras.length === 0) {
-      corpo.innerHTML = `<tr><td colspan="4" class="empty fallback-warning">⚠️ Nenhuma regra específica disparou (extremos U=0 ou U=1). <strong>Fallback conservador aplicado: risco ALTO</strong>.</td></tr>`;
-      $("meta-rules").textContent = "0 de 14 (fallback conservador: ALTO)";
+      corpo.innerHTML = `<tr><td colspan="4" class="empty fallback-warning">⚠️ Nenhuma regra disparou (entrada inválida). <strong>Fallback de proteção aplicado: risco ALTO</strong>.</td></tr>`;
+      $("meta-rules").textContent = "0 de 18 (fallback de proteção: ALTO)";
       $("charts-rules").innerHTML = "";
       return;
     }
     // Mapa de descrições em linguagem natural (mesmo usado em /regras)
     const descricoes = {
       "C1": "Se a umidade é ALTA e a inclinação é ALTA e o dano é ALTO, então o risco é CRÍTICO.",
-      "C2": "Se a umidade é ALTA e o dano é ALTO e a inclinação é BAIXA, então o risco é CRÍTICO.",
+      "C2": "Se a umidade é ALTA e a inclinação é BAIXA e o dano é ALTO, então o risco é CRÍTICO.",
       "C3": "Se a umidade é ALTA e a inclinação é ALTA e o dano é MÉDIO, então o risco é CRÍTICO.",
-      "A1": "Se a umidade é ALTA e o dano é ALTO e a inclinação é BAIXA, então o risco é ALTO.",
       "A2": "Se a umidade é MÉDIA e a inclinação é ALTA e o dano é ALTO, então o risco é ALTO.",
-      "A3": "Se a umidade é ALTA e o dano é MÉDIO e a inclinação é BAIXA, então o risco é ALTO.",
-      "A4": "Se a umidade é MÉDIA e o dano é MÉDIO e a inclinação é ALTA, então o risco é ALTO.",
-      "M1": "Se a umidade é MÉDIA e o dano é MÉDIO e a inclinação é BAIXA, então o risco é MODERADO.",
-      "M2": "Se a umidade é ALTA e o dano é BAIXO e a inclinação é BAIXA, então o risco é MODERADO.",
-      "M3": "Se a umidade é MÉDIA e o dano é ALTO e a inclinação é BAIXA, então o risco é MODERADO.",
-      "M4": "Se a umidade é BAIXA e o dano é ALTO e a inclinação é BAIXA, então o risco é MODERADO.",
-      "B1": "Se a umidade é BAIXA e o dano é BAIXO e a inclinação é BAIXA, então o risco é BAIXO.",
-      "B2": "Se a umidade é MÉDIA e o dano é BAIXO e a inclinação é BAIXA, então o risco é BAIXO.",
-      "B3": "Se a umidade é BAIXA e o dano é MÉDIO e a inclinação é BAIXA, então o risco é BAIXO."
+      "A3": "Se a umidade é ALTA e a inclinação é BAIXA e o dano é MÉDIO, então o risco é ALTO.",
+      "A4": "Se a umidade é MÉDIA e a inclinação é ALTA e o dano é MÉDIO, então o risco é ALTO.",
+      "A5": "Se a umidade é BAIXA e a inclinação é ALTA e o dano é ALTO, então o risco é ALTO.",
+      "A6": "Se a umidade é ALTA e a inclinação é ALTA e o dano é BAIXO, então o risco é ALTO.",
+      "M1": "Se a umidade é MÉDIA e a inclinação é BAIXA e o dano é MÉDIO, então o risco é MODERADO.",
+      "M2": "Se a umidade é ALTA e a inclinação é BAIXA e o dano é BAIXO, então o risco é MODERADO.",
+      "M3": "Se a umidade é MÉDIA e a inclinação é BAIXA e o dano é ALTO, então o risco é MODERADO.",
+      "M4": "Se a umidade é BAIXA e a inclinação é BAIXA e o dano é ALTO, então o risco é MODERADO.",
+      "M5": "Se a umidade é BAIXA e a inclinação é ALTA e o dano é BAIXO, então o risco é MODERADO.",
+      "M6": "Se a umidade é BAIXA e a inclinação é ALTA e o dano é MÉDIO, então o risco é MODERADO.",
+      "M7": "Se a umidade é MÉDIA e a inclinação é ALTA e o dano é BAIXO, então o risco é MODERADO.",
+      "B1": "Se a umidade é BAIXA e a inclinação é BAIXA e o dano é BAIXO, então o risco é BAIXO.",
+      "B2": "Se a umidade é MÉDIA e a inclinação é BAIXA e o dano é BAIXO, então o risco é BAIXO.",
+      "B3": "Se a umidade é BAIXA e a inclinação é BAIXA e o dano é MÉDIO, então o risco é BAIXO."
     };
     corpo.innerHTML = regras.map((regra) => {
       const classe = String(regra.consequente || "").toLowerCase();
@@ -635,7 +639,7 @@
           <td class="bar-cell"><span class="bar-track"><span class="bar ${classe}" style="width:${pct(regra.forca)}"></span></span></td>
         </tr>`;
     }).join("");
-    $("meta-rules").textContent = `${regras.length} de 14 · min das premissas`;
+    $("meta-rules").textContent = `${regras.length} de 18 · min das premissas`;
     $("charts-rules").innerHTML = `<div class="chart">
       <div class="chart-head"><strong>Força de disparo por regra</strong><span>${regras.length} ativas</span></div>
       ${svgRegras(regras)}
